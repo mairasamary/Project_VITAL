@@ -1,0 +1,5 @@
+# Instructor local OpenEMR baseline
+
+Source: instructor-supplied terminal output. Target https://localhost:8443/. Root returns 302 to interface/login/login.php?site=default; following redirect returns 200 login page. Final response reports HSTS max-age=31536000; includeSubDomains; preload, CSP frame-ancestors 'none', X-Frame-Options DENY. X-Content-Type-Options and Referrer-Policy absent in observed response. App cookie HttpOnly true, Secure false, SameSite strict; OpenEMR cookie HttpOnly false, Secure false, SameSite Strict. Cookie values not collected here.
+
+These observations are scoped to the unauthenticated entry/login response, not authenticated workflow responses. Cookie purpose and effective browser behavior require verification. Missing headers are observations, not confirmed vulnerabilities. CSP frame-ancestors does not establish script restrictions. Baseline script disables certificate verification, so no TLS assurance is claimed. Root redirect does not prove protected-resource or role authorization enforcement. Live regression tests and remote CI remain unvalidated.
