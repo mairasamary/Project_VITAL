@@ -32,4 +32,7 @@ Instructors are encouraged to grade the quality of students' testing process, re
 
 ## Assignment guides
 
+- [Assignment 01 — System Exploration](ASSIGNMENT_01_INSTRUCTOR_GUIDE.md)
+- [Assignment 02 — System Architecture](ASSIGNMENT_02_INSTRUCTOR_GUIDE.md)
+- [Assignment 03 — Unit Testing and Continuous Integration](ASSIGNMENT_03_INSTRUCTOR_GUIDE.md)
 - [Assignment 07 — Security Testing and Continuous Security Validation](ASSIGNMENT_07_INSTRUCTOR_GUIDE.md)

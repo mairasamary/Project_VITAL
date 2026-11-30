@@ -12,9 +12,9 @@ local links open the corresponding materials in this instructor repository.
 
 | Assignment | Focus | Instructor guide |
 |---|---|---|
-| [01 — System Exploration](01-system-exploration/README.md) | Explore OpenEMR workflows and identify testing opportunities. | |
-| [02 — System Architecture](02-system-architecture/README.md) | Trace an OpenEMR workflow through its interface, implementation, and data model. | |
-| [03 — Unit Testing and Continuous Integration](03-unit-testing-ci/README.md) | Design focused unit tests and validate them in CI. | |
+| [01 — System Exploration](01-system-exploration/README.md) | Explore OpenEMR workflows and identify testing opportunities. | [Guide](../instructor/ASSIGNMENT_01_INSTRUCTOR_GUIDE.md) |
+| [02 — System Architecture](02-system-architecture/README.md) | Trace an OpenEMR workflow through its interface, implementation, and data model. | [Guide](../instructor/ASSIGNMENT_02_INSTRUCTOR_GUIDE.md) |
+| [03 — Unit Testing and Continuous Integration](03-unit-testing-ci/README.md) | Design focused unit tests and validate them in CI. | [Guide](../instructor/ASSIGNMENT_03_INSTRUCTOR_GUIDE.md) |
 | [04 — Data Testing: Quality, Integrity, and Scale](04-data-testing/README.md) | Validate synthetic data, integrity, atomicity, insertion order, and scale. | [Guide](../instructor/ASSIGNMENT_04_INSTRUCTOR_GUIDE.md) |
 | [05 — Privacy Testing](05-privacy-testing/README.md) | Evaluate pseudonymization, re-identification risk, and privacy regression checks. | [Guide](../instructor/ASSIGNMENT_05_INSTRUCTOR_GUIDE.md) |
 | [06 — Accessibility Testing](06-accessibility-testing/README.md) | Evaluate an OpenEMR workflow and test accessibility regressions in a controlled fixture. | [Guide](../instructor/ASSIGNMENT_06_INSTRUCTOR_GUIDE.md) |
