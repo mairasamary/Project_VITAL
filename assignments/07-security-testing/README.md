@@ -1,218 +1,159 @@
 # Assignment 7 — Security Testing and Continuous Security Validation
 
-## Project VITAL
+For distribution, validation, and grading, see the
+[Assignment 07 Instructor Guide](../../instructor/ASSIGNMENT_07_INSTRUCTOR_GUIDE.md).
 
-Security is part of software quality, but security testing requires an additional constraint: **authorization**.
+**CSCI3364 — Software Testing, Quality and Security | Team assignment**
 
-In this assignment, you will evaluate selected security properties of the **local Project VITAL/OpenEMR environment** and a **controlled Project VITAL security fixture**. You will collect evidence about security configuration and access-control behavior, create a small threat model, and demonstrate that continuous integration can detect a deliberately introduced security regression.
+## Purpose
 
-This assignment is intentionally bounded. You are **not** being asked to "hack OpenEMR." You are being asked to design and execute safe, reproducible security tests in an environment where you have explicit permission.
+Use the Patient Finder workflow to practice collecting security evidence in
+Project VITAL. You will model threats, observe the behavior of your local
+OpenEMR instance, and verify that continuous integration detects a change to
+a synthetic security fixture.
 
-## Safety and authorization rules
+Follow the [Student Setup Guide](../../docs/STUDENT_SETUP.md) before starting.
+Use your own local course instance and fictional data. The activities below
+use ordinary browser navigation and offline checks against course-provided
+files. Keep screenshots free of passwords, session identifiers, and patient
+information. Ask your instructor if the scope of an activity is unclear.
 
-You may test only your local Project VITAL/OpenEMR environment, the controlled fixtures in `environment/security-testing/`, and course repositories/workflows.
+## 1. Set up and validate the starter
 
-You must **not** scan public OpenEMR installations, test Boston College production systems, test third-party sites, brute-force passwords, perform denial-of-service/resource-exhaustion attacks, exploit vulnerabilities to gain access, or use real patient data/PHI.
+1. Start the local OpenEMR instance and confirm its login page opens.
+2. In your private team repository, create `assignment-07/` and copy the
+   [synthetic response fixture](starter/security_response.json) and
+   [Python checks](starter/test_security_fixture.py) into it.
+3. From the team repository root, run the following with Python 3. Use
+   `py -3` in place of `python3` on Windows if needed.
 
-If you are uncertain whether a test is authorized, do not run it until you have asked the instructor.
+   ```bash
+   python3 -m unittest discover -s assignment-07 -p 'test_*.py' -v
+   ```
 
-## Learning objectives
+Record the result and the Python version. **Question 1.** Why validate a
+check against controlled inputs before using its results to assess an
+application?
 
-By the end of this assignment, you should be able to:
+## 2. Define the scope and model threats
 
-- explain why security testing requires explicit authorization and scope;
-- create a simple threat model;
-- evaluate selected HTTP security configuration evidence;
-- test whether an unauthenticated request is prevented from reaching an authenticated resource;
-- distinguish a security finding from proof of exploitability;
-- design a controlled security regression test;
-- integrate a scoped security check into CI;
-- demonstrate **GREEN → RED → GREEN** security validation;
-- communicate security evidence without overstating it.
+Use the Patient Finder or patient lookup workflow. Draw or describe the path
+from the browser through OpenEMR to stored patient records. Identify the
+assets, actors, entry points, and trust boundaries. Describe at least three
+threats, one property you can check within the exercise, and one concern
+that needs a different assessment.
 
-# Part 1 — Prepare and validate the environment
+**Question 2.** How does the scope affect which evidence you can collect and
+which conclusions you can make?
 
-Start Project VITAL/OpenEMR and run:
+## 3. Observe your local OpenEMR baseline
 
-```bash
-bash environment/security-testing/run_stage1_validation.sh
-```
+Open your browser's Network panel, then navigate normally to the local
+OpenEMR address from the setup guide. Inspect the first document request and
+its login redirect, if present. Use your local HTTPS address for the HTTPS
+observations if it is already configured and trusted. Record the scheme you used.
 
-Stage 1 uses a controlled local fixture. It does not contact OpenEMR or an external system.
-
-### Question 1
-Why should a security-testing tool be validated against a controlled fixture before it is used to draw conclusions about a real application?
-
-# Part 2 — Establish scope and create a threat model
-
-Complete `environment/security-testing/THREAT_MODEL_TEMPLATE.md` using the **Patient Finder / patient lookup workflow**. Identify assets, actors, entry points, trust boundaries, at least three threats, one safely testable property, and one important concern outside the authorized scope.
-
-### Question 2
-Why is “What are we authorized to test?” part of security test planning rather than merely an administrative question?
-
-# Part 3 — Passive OpenEMR security baseline
-
-Run:
-
-```bash
-bash environment/security-testing/run_openemr_baseline.sh
-```
-
-The script makes one ordinary request and records response/redirect behavior, selected HTTP security headers, and selected cookie attributes under `.project-vital/security-testing/`.
-
-Record:
-
-| Property | Observed result |
+| Property | What to record |
 |---|---|
-| HTTP status / redirect | |
-| Strict-Transport-Security | |
-| Content-Security-Policy | |
-| X-Content-Type-Options | |
-| Referrer-Policy | |
-| Frame-related protection | |
-| Session cookie Secure | |
-| Session cookie HttpOnly | |
-| Session cookie SameSite | |
+| HTTP status and redirects | The status codes and the final page |
+| Strict-Transport-Security | Present, absent, or unavailable on the observed response |
+| Content-Security-Policy | Present, absent, or unavailable |
+| X-Content-Type-Options | Present, absent, or unavailable |
+| Referrer-Policy | Present, absent, or unavailable |
+| Frame protection | Any observed frame-related policy |
+| Session cookie attributes | Whether Secure, HttpOnly, and SameSite were visible |
 
-### Question 3
-Choose two observed header/cookie properties. For each, explain the concern it relates to, what your observation establishes, and what it does **not** establish. Do not label a missing header as an exploitable vulnerability without additional evidence.
+Use status and attribute names as evidence. Do not copy cookie values, query
+tokens, or unredacted network exports. Mark anything you could not inspect as
+**not observed**. **Question 3.** Pick two observations. Explain what each
+control is intended to do and the limits of what you observed.
 
-# Part 4 — Authentication-boundary check
+## 4. Check the sign-in boundary
 
-Run:
+In a private browser window with no OpenEMR session, enter your local OpenEMR
+home address. Record whether the browser reaches sign-in and whether the
+patient workspace appears before sign-in. Keep the evidence focused on the
+page title or login form.
 
-```bash
-bash environment/security-testing/run_unauthenticated_check.sh
-```
+**Question 4.** What does this tell you about the entry point? What additional
+role checks would you need to assess the Patient Finder workflow?
 
-An unauthenticated request to the application entry point should be directed into the authentication workflow rather than directly into authenticated application functionality.
+## 5. Design two threat-driven checks
 
-### Question 4
-What evidence does the redirect from the application entry point to the login page provide about the authentication boundary? Why does this result not prove that access control is correct throughout OpenEMR?
+Choose two threats from your model. At least one should concern role
+permissions. For each, record the security property, preconditions, expected
+behavior, evidence to collect, and possible false positives or negatives.
+Use examples such as checking which menus appear for two test roles or
+verifying that sign-out returns the browser to sign-in. You may document
+other concerns at the design level.
 
+**Question 5.** Which proposed check would provide stronger evidence, and why?
 
-# Part 5 — Threat-driven test design
+## 6. Explain the fixture and its limits
 
-Choose two threats from your model and design one bounded test for each:
+Read the provided JSON and tests. The JSON represents an example response from
+a fictional application. The checks assert an expected sign-in redirect,
+selected response headers, and cookie attributes. They read a file and do
+not connect to a server.
 
-```text
-Threat:
-Security property:
-Precondition:
-Test action:
-Expected secure behavior:
-Evidence to collect:
-Potential false positive / false negative:
-Why the test is authorized and safe:
-```
+**Question 6.** Why is a repeatable fixture useful in CI? Which claims about
+the live OpenEMR application would still require separate evidence?
 
-At least one must involve authorization/access control. If a test would require destructive behavior, brute force, high request volume, privilege escalation, or testing outside Project VITAL, document it conceptually but do **not** execute it.
+## 7. Capture the first GREEN run
 
-### Question 5
-Which proposed test gives stronger evidence, and why?
+1. Copy the [workflow template](starter/security-tests.yml) to
+   `.github/workflows/assignment-07-security-tests.yml` in your private team
+   repository.
+2. Commit and push the intact fixture, test file, and workflow to your team
+   branch. Open **Actions → Project VITAL Security Tests** and confirm the
+   run passed.
+3. Record the commit ID, workflow run link, and test result.
 
-# Part 6 — Controlled security fixture and local CI
+## 8. Capture a controlled RED run
 
-Run:
+Create an experiment branch from the passing commit. In your team's copy of
+`assignment-07/security_response.json`, remove only the
+`X-Content-Type-Options` entry. Keep the JSON valid and leave the test file
+unchanged. Rerun locally and confirm the failure identifies the missing
+header. Commit and push the experiment on that branch and capture the failed
+workflow and commit ID.
 
-```bash
-bash environment/security-testing/run_security_ci_local.sh
-```
+**Question 7.** Why is a failure tied to the missing fixture property stronger
+evidence than an unrelated syntax error?
 
-The controlled fixture should pass checks for a protected path, selected defensive HTTP headers, and session-cookie attributes.
+## 9. Restore GREEN
 
-### Question 6
-Why is a controlled fixture useful for security CI when the real OpenEMR application may contain existing security debt or behaviors outside your team's control?
+Restore the removed header to its original value, `nosniff`. Rerun locally,
+commit and push, then verify the next workflow passes. Record the final
+commit ID and link. Keep the restored files in your final tagged submission.
 
-# Part 7 — GitHub Actions GREEN
+**Question 8.** What does the GREEN → RED → GREEN sequence demonstrate about
+the check? Which application behaviors does it leave untested?
 
-Confirm the workflow **Project VITAL Security Tests** is GREEN on your branch and capture evidence.
+## 10. Propose a security testing strategy
 
-# Part 8 — Controlled security regression
+Write a short strategy covering passive configuration review, role and
+sign-in checks, offline fixture regression tests, and manual threat analysis.
+For each, state when it should run, who reviews it, what evidence to retain,
+and what the method can establish.
 
-Create:
+**Question 9.** Which checks should run on each commit and which belong in
+manual or pre-release review? Explain why. **Question 10.** How would you
+describe a passing CI run to a stakeholder without overstating its coverage?
 
-```bash
-git switch -c experiment/security-ci-failure
-```
+## Deliverables and submission
 
-In `environment/security-testing/fixtures/security_fixture_server.py`, remove only:
+In your private team repository under `assignment-07/`, include:
 
-```text
-X-Content-Type-Options: nosniff
-```
+- A Markdown or PDF report with answers to Questions 1–10, scope, the threat
+  model, the observation table, both proposed checks, and your strategy.
+- Redacted evidence for local setup, the baseline, the sign-in boundary, and
+  the local fixture results.
+- The restored fixture and test file, with the workflow in
+  `.github/workflows/`. Include commit IDs and Actions links for each of the
+  three GREEN → RED → GREEN runs.
 
-Do not modify the test. Do not introduce a syntax error or crash the fixture. Run the local CI script again. It should fail because the security property regressed.
-
-### Question 7
-Why is changing the product/fixture stronger evidence than changing the test merely to force a failure?
-
-Push the experiment and capture the RED GitHub Actions run.
-
-# Part 9 — Restore GREEN
-
-Restore `X-Content-Type-Options: nosniff`, rerun locally, commit/push, and confirm GitHub Actions returns to GREEN.
-
-Your evidence should establish:
-
-```text
-GREEN → RED → GREEN
-```
-
-### Question 8
-What does this experiment establish about this security check? What does it not establish about the overall security of OpenEMR?
-
-# Part 10 — Security testing strategy
-
-Write a short strategy containing at least:
-
-| Layer | Purpose | Example |
-|---|---|---|
-| Passive configuration checks | Observe defensive configuration | HTTP headers / cookie attributes |
-| Authorization checks | Verify protected behavior requires authorization | unauthenticated protected-resource request |
-| Controlled regression tests | Detect changes to known security properties | CI security fixture |
-| Manual threat analysis | Identify threats automation may not discover | trust boundaries / misuse scenarios |
-
-For each layer state what it can detect, what it cannot establish, when it should run, what evidence should be retained, and whether human review is required.
-
-### Question 9
-Which security checks belong on every commit, and which are better suited to manual review or pre-release testing? Justify.
-
-### Question 10
-If every automated security check is GREEN, can the team conclude that OpenEMR is secure? Explain.
-
-# Required evidence
-
-Include evidence of Stage 1 validation, completed threat model, passive baseline, unauthenticated access-control check, two threat-driven test designs, successful local controlled-fixture test, GREEN workflow, intentionally RED workflow, restored GREEN workflow, and final testing strategy.
-
-Do not include passwords, secrets, tokens, private environment configuration, or real patient information.
-
-# Submission
-
-Submit a Markdown or PDF report containing answers to Questions 1–10, the completed threat model, tables/observations, focused screenshots/evidence, your testing strategy, and branch/commit identifiers for GREEN → RED → GREEN.
-
-# Key principle
-
-Security testing is not:
-
-```text
-run scanner → get zero findings → declare secure
-```
-
-A stronger process is:
-
-```text
-define scope and authorization
-        +
-model threats
-        +
-test selected security properties
-        +
-retain evidence
-        +
-continuously check important regressions
-        ↓
-better security evidence
-```
-
-Your conclusions must remain proportional to the evidence you actually collected.
+Follow the [Student Submission Guide](../../docs/STUDENT_SUBMISSION_GUIDE.md).
+Tag the final team commit `assignment-07`, verify the tag on GitHub, and
+submit your private team repository URL and tag in the course LMS. Use the
+LMS for the deadline.

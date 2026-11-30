@@ -29,3 +29,7 @@ The project is intended to combine:
 The default team size is **3–4 students**.
 
 Instructors are encouraged to grade the quality of students' testing process, reasoning, evidence, reproducibility, and interpretation rather than the raw number of defects discovered.
+
+## Assignment guides
+
+- [Assignment 07 — Security Testing and Continuous Security Validation](ASSIGNMENT_07_INSTRUCTOR_GUIDE.md)

@@ -1,0 +1,9 @@
+{
+  "status": 302,
+  "redirect_path": "/login",
+  "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer"
+  },
+  "session_cookie_attributes": ["Secure", "HttpOnly", "SameSite=Lax"]
+}
